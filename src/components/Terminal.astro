@@ -77,6 +77,12 @@ const suggestions = ['whoami', 'neofetch', 'kubectl get projects', 'ls notes', '
     background: var(--panel-deep);
     overflow: hidden;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.15s ease;
+  }
+  /* Focus is shown the way a terminal shows it: the window lights up and the
+     amber cursor blinks in the prompt. No form-field box around the input. */
+  .term:focus-within {
+    border-color: #3d5a66;
   }
   .term__bar {
     display: flex;
@@ -133,8 +139,16 @@ const suggestions = ['whoami', 'neofetch', 'kubectl get projects', 'ls notes', '
     padding: 6px 0;
     caret-color: var(--amber);
   }
+  .term__input:focus,
+  .term__input:focus-visible {
+    outline: none;
+  }
   .term__input::placeholder {
     color: var(--dim);
+  }
+  /* The hint disappears once the visitor is typing at the prompt. */
+  .term__input:focus::placeholder {
+    color: transparent;
   }
   .chips {
     display: flex;
