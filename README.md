@@ -6,11 +6,9 @@ The footer of every page says which commit built it, which pipeline run deployed
 
 ## How it runs
 
-```
-GitHub (this repo) ──OIDC──▶ website account (AWS)
-                              ├── S3 bucket, private ──▶ CloudFront ──▶ vladradu.dev
-                              └── its own Terraform state bucket
-```
+![Architecture of vladradu.dev: GitHub Actions deploys through OIDC into the website's own AWS account, where a private S3 bucket is served by CloudFront; Cloudflare holds DNS](docs/architecture.svg)
+
+Amber is the deploy path (1 to 3), teal a visitor's request (4 to 6). The editable source is [docs/architecture.drawio](docs/architecture.drawio): open it in draw.io or app.diagrams.net and export it over `docs/architecture.svg`.
 
 - **Static site:** [Astro](https://astro.build) renders every page to plain HTML at build time. Visitors download HTML, CSS, self-hosted fonts and two small scripts (the terminal and the page filters). No framework runtime, no cookies, no trackers.
 - **Hosting:** a private S3 bucket that only CloudFront can read (origin access control), served over HTTP/2 and HTTP/3. A CloudFront Function maps clean URLs (`/notes/some-note/`) to their files.
