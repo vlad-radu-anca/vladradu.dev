@@ -170,7 +170,7 @@ jobs:
         run: |
           bucket=$(terraform output -raw site_bucket)
           distribution=$(terraform output -raw distribution_id)
-          domain=$(terraform output -raw cloudfront_domain)
+          url=$(terraform output -raw site_url)
           aws s3 sync ../dist "s3://$bucket" --delete --only-show-errors \
             --exclude "*" --include "_astro/*" \
             --cache-control "public, max-age=31536000, immutable"
@@ -179,5 +179,5 @@ jobs:
             --cache-control "public, max-age=0, must-revalidate"
           aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" \
             --query 'Invalidation.Status' --output text
-          echo "url=https://$domain" >> "$GITHUB_OUTPUT"
-          echo "### Published: https://$domain" >> "$GITHUB_STEP_SUMMARY"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Published: $url" >> "$GITHUB_STEP_SUMMARY"
