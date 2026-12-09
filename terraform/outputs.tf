@@ -31,3 +31,8 @@ output "cloudflare_dns_records" {
     }
   }
 }
+
+output "site_url" {
+  description = "Where the site answers: the domain once it is attached, else the CloudFront address."
+  value       = var.custom_domain ? "https://${var.domain}" : "https://${aws_cloudfront_distribution.site.domain_name}"
+}

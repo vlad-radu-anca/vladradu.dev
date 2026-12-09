@@ -17,5 +17,5 @@ variable "custom_domain" {
     validated and the domain attached. Until then the site answers on its cloudfront.net address.
   EOT
   type        = bool
-  default     = false
+  default     = true
 }
