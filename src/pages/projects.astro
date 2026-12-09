@@ -1,0 +1,224 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusDot from '../components/StatusDot.astro';
+import { projects, statusLabel, githubUrl, type Status } from '../data/projects';
+
+const count = (s: Status) => projects.filter((p) => p.status === s).length;
+const filters: { id: 'all' | Status; label: string }[] = [
+  { id: 'all', label: `all ${projects.length}` },
+  { id: 'green', label: 'green' },
+  { id: 'deployed', label: 'deployed' },
+  { id: 'published', label: 'published' },
+  { id: 'destroyed', label: 'destroyed' },
+];
+---
+
+<Base
+  title="Projects · vladradu.dev"
+  description="The status of everything I build: what runs, what was proven, and what was destroyed on purpose."
+  current="projects"
+>
+  <div class="wrap page">
+    <header class="intro">
+      <p class="prompt">$ kubectl get projects -A</p>
+      <h1>Status of everything I build</h1>
+      <p class="muted lead">
+        Most environments are ephemeral on purpose: a pipeline builds them, proves they work, and destroys them. So "green with
+        nothing running" is the healthy state, and the evidence is what the run left behind.
+      </p>
+    </header>
+
+    <div class="tiles">
+      <div class="tile panel"><span class="tile__n teal">{count('green') + count('deployed')}</span><span class="muted">green or deployed</span></div>
+      <div class="tile panel"><span class="tile__n amber">{count('published')}</span><span class="muted">published releases</span></div>
+      <div class="tile panel"><span class="tile__n">97%</span><span class="muted">latest evaluation gate (clinical-ai)</span></div>
+      <div class="tile panel"><span class="tile__n">$0</span><span class="muted">left running after a demo</span></div>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter by status">
+      {
+        filters.map((f, i) => (
+          <button type="button" class="filter" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="table panel">
+      <div class="table__head mono" aria-hidden="true">
+        <span class="c-name">service</span><span class="c-status">status</span><span class="c-run">last run</span><span
+          class="c-evidence">evidence</span
+        >
+      </div>
+      <ul class="rows">
+        {
+          projects.map((p) => (
+            <li class="row" data-status={p.status}>
+              <div class="c-name">
+                <a href={githubUrl(p.name)} class="row__name mono">{p.name}</a>
+                <span class="row__what muted">{p.what}</span>
+                <span class="row__stack mono dim">{p.stack}</span>
+              </div>
+              <div class="c-status"><StatusDot status={p.status} label={statusLabel[p.status]} /></div>
+              <span class="c-run mono muted">{p.lastRun}</span>
+              <span class="c-evidence mono amber">{p.evidence}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="empty muted" data-empty hidden>Nothing in this state right now.</p>
+    </div>
+
+    <p class="mono dim source">source: each repository's GitHub Actions history · refreshed on every deploy</p>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/filters';
+</script>
+
+<style>
+  .page {
+    padding-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 4.5vw, 44px);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 760px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .tile {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .tile__n {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 600;
+  }
+  .teal {
+    color: var(--teal);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #2a3441;
+    background: #0f141a;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter[aria-pressed='true'] {
+    border-color: var(--amber);
+    background: #2a2110;
+    color: var(--amber-hover);
+  }
+  .table {
+    overflow: hidden;
+  }
+  .table__head,
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 12px 22px;
+  }
+  .table__head {
+    background: #0f141a;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 12px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    padding-top: 18px;
+    padding-bottom: 18px;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .row:hover {
+    background: #121a22;
+  }
+  .c-name {
+    flex: 2 1 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .c-status {
+    flex: 1 1 140px;
+  }
+  .c-run {
+    flex: 1 1 110px;
+    font-size: 14px;
+  }
+  .c-evidence {
+    flex: 1 1 200px;
+    font-size: 14px;
+  }
+  .row__name {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .row__name:hover {
+    color: var(--amber);
+  }
+  .row__what {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .row__stack {
+    font-size: 12px;
+  }
+  .empty {
+    margin: 0;
+    padding: 22px;
+  }
+  .source {
+    margin: 0;
+    font-size: 13px;
+  }
+</style>

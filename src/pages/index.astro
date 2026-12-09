@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Terminal from '../components/Terminal.astro';
+import StatusDot from '../components/StatusDot.astro';
+import { projects, statusLabel, githubUrl } from '../data/projects';
+
+const featured = projects.slice(0, 3);
+const latestNotes = (await getCollection('notes'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<Base
+  title="Vlad-Radu Anca · Senior DevOps Engineer"
+  description="AWS and Kubernetes platforms that deploy themselves, test themselves and clean up after themselves."
+  current="home"
+>
+  <section class="wrap hero">
+    <div class="hero__text">
+      <p class="prompt">$ whoami</p>
+      <h1>Vlad-Radu Anca</h1>
+      <p class="hero__lead">
+        Senior DevOps Engineer. I build AWS and Kubernetes platforms that deploy themselves, test themselves and clean up after
+        themselves.
+      </p>
+      <p class="hero__bio muted">
+        11 years in IT infrastructure, the last 5 on AWS and Kubernetes for regulated industries: healthcare, banking and
+        telecommunications. Based in Cluj-Napoca, working remotely across the EU.
+      </p>
+      <ul class="certs" aria-label="Certifications">
+        <li>AWS DevOps Engineer Pro</li>
+        <li>AWS Security Specialty</li>
+        <li>CKA</li>
+        <li>CKAD</li>
+      </ul>
+      <div class="cta">
+        <a href="/projects/" class="cta__primary">See what is running</a>
+        <a href="https://www.linkedin.com/in/vlad-radu-a-8366ab180" class="cta__secondary">Open to B2B or permanent</a>
+      </div>
+    </div>
+    <div class="hero__term">
+      <Terminal />
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="running">
+    <div class="block__head">
+      <h2 id="running">What is running</h2>
+      <a href="/projects/" class="mono">kubectl get projects -A →</a>
+    </div>
+    <div class="cards">
+      {
+        featured.map((p) => (
+          <a href={githubUrl(p.name)} class="card panel">
+            <StatusDot status={p.status} label={`${statusLabel[p.status]} · ${p.lastRun}`} />
+            <span class="card__name mono">{p.name}</span>
+            <span class="card__what muted">{p.what}</span>
+            <span class="card__evidence mono amber">{p.evidence}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="notes">
+    <div class="block__head">
+      <h2 id="notes">NoteToSelf <span class="block__sub muted">things production taught me</span></h2>
+      <a href="/notes/" class="mono">ls notes/ →</a>
+    </div>
+    <ul class="notes panel">
+      {
+        latestNotes.map((n) => (
+          <li>
+            <a href={`/notes/${n.id}/`} class="note-row">
+              <span class="note-row__date mono dim">{n.data.date.toISOString().slice(0, 10)}</span>
+              <span class="note-row__title">{n.data.title}</span>
+              <span class="note-row__tags mono">{n.data.tags.map((t) => `#${t}`).join(' ')}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: flex-start;
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+  .hero__text {
+    flex: 1 1 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .hero__term {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 5vw, 52px);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .hero__lead {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+  .hero__bio {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .certs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .certs li {
+    font-family: var(--mono);
+    font-size: 13px;
+    border: 1px solid #2a3441;
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  .cta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    text-decoration: none;
+  }
+  .cta__primary {
+    background: var(--amber);
+    color: #14100a;
+    font-weight: 600;
+  }
+  .cta__primary:hover {
+    background: var(--amber-hover);
+    color: #14100a;
+  }
+  .cta__secondary {
+    border: 1px solid #3a4757;
+    color: var(--text);
+  }
+  .block {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+  .block__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+  .block__head h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .block__sub {
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .block__head a {
+    font-size: 14px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: #3a4757;
+    color: var(--text);
+  }
+  .card__name {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .card__what {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .card__evidence {
+    font-size: 13px;
+  }
+  .notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .notes li + li {
+    border-top: 1px solid var(--line-soft);
+  }
+  .note-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: baseline;
+    padding: 18px 22px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .note-row:hover {
+    background: #121a22;
+    color: var(--text);
+  }
+  .note-row__date {
+    font-size: 13px;
+    width: 96px;
+  }
+  .note-row__title {
+    flex: 1 1 420px;
+    font-size: 17px;
+  }
+  .note-row__tags {
+    font-size: 13px;
+    color: var(--teal);
+  }
+</style>

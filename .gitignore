@@ -1,0 +1,15 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+backend.hcl
+*.tfvars
+
+# Site build
+node_modules/
+dist/
+.astro/
+
+.DS_Store

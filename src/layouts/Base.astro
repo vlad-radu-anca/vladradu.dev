@@ -1,0 +1,212 @@
+---
+// Shared frame of every page: navigation, and a footer in which the page
+// reports on itself (which commit built it, which run deployed it, which edge
+// served it).
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: 'home' | 'projects' | 'notes';
+}
+const { title, description, current } = Astro.props;
+
+// Filled by GitHub Actions at build time; a laptop build says so.
+const sha = process.env.GITHUB_SHA?.slice(0, 7) ?? 'local';
+const runNumber = process.env.GITHUB_RUN_NUMBER;
+const runUrl =
+  process.env.GITHUB_RUN_ID && process.env.GITHUB_REPOSITORY
+    ? `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+    : undefined;
+const commitUrl = process.env.GITHUB_SHA
+  ? `https://github.com/vlad-radu-anca/vladradu.dev/commit/${process.env.GITHUB_SHA}`
+  : undefined;
+const builtAt = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+
+const nav = [
+  { href: '/projects/', label: 'projects', key: 'projects' },
+  { href: '/notes/', label: 'notetoself', key: 'notes' },
+  { href: '/#contact', label: 'contact', key: 'contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0f14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="top">
+      <nav class="wrap top__nav" aria-label="Main">
+        <a href="/" class="brand" aria-current={current === 'home' ? 'page' : undefined}>
+          vladradu<span class="amber">.dev</span>
+        </a>
+        <div class="top__links">
+          {
+            nav.map((item) => (
+              <a href={item.href} class="top__link" aria-current={current === item.key ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+          <a href="/projects/" class="status-pill">
+            <span class="dot dot--green" aria-hidden="true"></span>
+            status: production
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="content">
+      <slot />
+    </main>
+
+    <footer class="telemetry" id="contact">
+      <div class="wrap telemetry__inner">
+        <p class="dim mono telemetry__title">this page reports on itself</p>
+        <dl class="telemetry__grid">
+          <div>
+            <dt>built from</dt>
+            <dd>{commitUrl ? <a href={commitUrl}>commit {sha}</a> : <>commit {sha}</>}</dd>
+          </div>
+          <div>
+            <dt>deployed by</dt>
+            <dd>
+              {runUrl ? <a href={runUrl}>GitHub Actions run #{runNumber}</a> : <>a laptop build</>}, via OIDC
+            </dd>
+          </div>
+          <div>
+            <dt>served from</dt>
+            <dd><span data-edge>CloudFront</span></dd>
+          </div>
+          <div>
+            <dt>built at</dt>
+            <dd>{builtAt}</dd>
+          </div>
+        </dl>
+        <div class="telemetry__links">
+          <a href="https://github.com/vlad-radu-anca">GitHub</a>
+          <a href="https://www.linkedin.com/in/vlad-radu-a-8366ab180">LinkedIn</a>
+          <a href="https://github.com/vlad-radu-anca/vladradu.dev">source of this site</a>
+          <span class="muted">Static on S3 and CloudFront. No cookies, no trackers.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/edge';
+    </script>
+  </body>
+</html>
+
+<style>
+  .top {
+    border-bottom: 1px solid #1e2630;
+  }
+  .top__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 0;
+  }
+  .top__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .top__link {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 12px;
+    border-bottom: 2px solid transparent;
+  }
+  .top__link:hover {
+    color: var(--text);
+  }
+  .top__link[aria-current='page'] {
+    color: var(--text);
+    border-bottom-color: var(--amber);
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    padding: 10px 14px;
+    border: 1px solid #24443f;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    text-decoration: none;
+  }
+  .telemetry {
+    border-top: 1px solid #1e2630;
+    background: var(--panel-deep);
+    margin-top: 48px;
+  }
+  .telemetry__inner {
+    padding-top: 22px;
+    padding-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .telemetry__title {
+    margin: 0;
+    font-size: 12px;
+  }
+  .telemetry__grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .telemetry__grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .telemetry__grid dt {
+    color: var(--dim);
+  }
+  .telemetry__grid dd {
+    margin: 0;
+  }
+  .telemetry__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 14px;
+    padding-top: 6px;
+  }
+</style>

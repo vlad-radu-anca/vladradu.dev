@@ -1,0 +1,18 @@
+---
+// A status as both a shape and a word: colour alone never carries meaning.
+// Green is a filled circle, published a square, anything else an outline.
+import type { Status } from '../data/projects';
+
+interface Props {
+  status: Status;
+  label: string;
+}
+const { status, label } = Astro.props;
+const variant = status === 'green' || status === 'deployed' ? 'green' : status === 'published' ? 'published' : 'other';
+const colour = variant === 'green' ? 'var(--teal)' : variant === 'published' ? 'var(--amber)' : 'var(--muted)';
+---
+
+<span class="pill" style={`color: ${colour}`}>
+  <span class={`dot dot--${variant}`} aria-hidden="true"></span>
+  {label}
+</span>

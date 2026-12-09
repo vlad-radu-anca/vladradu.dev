@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const notes = (await getCollection('notes')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort();
+---
+
+<Base
+  title="NoteToSelf · vladradu.dev"
+  description="Things production taught me, written as runbook entries: symptom, cause, fix, lesson."
+  current="notes"
+>
+  <div class="wrap page">
+    <header class="intro">
+      <p class="prompt">$ ls notes/</p>
+      <h1>NoteToSelf</h1>
+      <p class="muted lead">
+        Things production taught me, each written as a runbook entry: what I saw, why it happened, what fixed it, and what I
+        do differently now. All of them come from the projects on this site.
+      </p>
+    </header>
+
+    <div class="filters" role="group" aria-label="Filter by tag">
+      <button type="button" class="filter" data-tag="all" aria-pressed="true">all</button>
+      {tags.map((t) => <button type="button" class="filter" data-tag={t} aria-pressed="false">#{t}</button>)}
+    </div>
+
+    <ul class="list panel">
+      {
+        notes.map((n) => (
+          <li data-tags={n.data.tags.join(' ')}>
+            <a href={`/notes/${n.id}/`} class="entry">
+              <span class="entry__meta mono dim">
+                {n.data.date.toISOString().slice(0, 10)}
+                {n.data.project && <> · {n.data.project}</>}
+              </span>
+              <span class="entry__title">{n.data.title}</span>
+              <span class="entry__summary muted">{n.data.summary}</span>
+              <span class="entry__tags mono">{n.data.tags.map((t) => `#${t}`).join(' ')}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/tags';
+</script>
+
+<style>
+  .page {
+    padding-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 4.5vw, 44px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 760px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filter {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #2a3441;
+    background: #0f141a;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .filter[aria-pressed='true'] {
+    border-color: var(--teal);
+    background: #0f2421;
+    color: #9feadf;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .list li + li {
+    border-top: 1px solid var(--line-soft);
+  }
+  .list li[hidden] {
+    display: none;
+  }
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .entry:hover {
+    background: #121a22;
+    color: var(--text);
+  }
+  .entry__meta {
+    font-size: 13px;
+  }
+  .entry__title {
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .entry__summary {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .entry__tags {
+    font-size: 13px;
+    color: var(--teal);
+  }
+</style>

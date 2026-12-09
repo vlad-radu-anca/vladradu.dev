@@ -1,0 +1,168 @@
+---
+// The home page terminal. Every page of the site is also a command, so the
+// terminal is a way in, never a barrier: the menu and the buttons below it do
+// the same without typing. Data is rendered at build time into a JSON block
+// (not executable, so the CSP's script-src 'self' still holds).
+import { getCollection } from 'astro:content';
+import { projects, statusLabel } from '../data/projects';
+
+const notes = (await getCollection('notes'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map((n) => ({
+    slug: n.id,
+    title: n.data.title,
+    date: n.data.date.toISOString().slice(0, 10),
+    tags: n.data.tags,
+    summary: n.data.summary,
+  }));
+
+const data = {
+  projects: projects.map((p) => ({
+    name: p.name,
+    status: statusLabel[p.status],
+    lastRun: p.lastRun,
+    evidence: p.evidence,
+  })),
+  notes,
+  build: {
+    sha: process.env.GITHUB_SHA?.slice(0, 7) ?? 'local',
+    run: process.env.GITHUB_RUN_NUMBER ?? null,
+    date: new Date().toISOString().slice(0, 10),
+  },
+};
+// "<" escaped so no value can close the script element early.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+const suggestions = ['whoami', 'neofetch', 'kubectl get projects', 'ls notes', 'cat notes/vllm-service-links.md', 'help'];
+---
+
+<section class="term" aria-label="Interactive terminal">
+  <div class="term__bar">
+    <span>guest@vladradu.dev: ~</span>
+    <span>bash, but only the useful parts</span>
+  </div>
+  <div class="term__body" data-term-body role="log" aria-live="polite">
+    <p class="line line--dim">Welcome. This terminal is the site: every page is also a command.</p>
+    <p class="line line--dim">Type <kbd>help</kbd>, or pick a command below.</p>
+    <form class="term__form" data-term-form>
+      <label for="term-input" class="term__prompt"><span class="teal">guest@vladradu.dev</span><span class="dim">:~$&nbsp;</span></label>
+      <input
+        id="term-input"
+        class="term__input"
+        data-term-input
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="type help"
+      />
+    </form>
+  </div>
+</section>
+<div class="chips">
+  <span class="dim mono chips__label">try:</span>
+  {suggestions.map((s) => <button type="button" class="chip" data-cmd={s}>{s}</button>)}
+</div>
+<noscript><p class="muted">The terminal needs JavaScript. Everything it shows is also in the menu above.</p></noscript>
+
+<script type="application/json" id="term-data" is:inline set:html={json} />
+
+<script>
+  import '../scripts/terminal';
+</script>
+
+<style>
+  .term {
+    border: 1px solid #263140;
+    border-radius: var(--radius);
+    background: var(--panel-deep);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .term__bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    background: #0f141a;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .term__body {
+    height: 380px;
+    overflow-y: auto;
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .term__body :global(.line) {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-soft);
+  }
+  .term__body :global(.line--cmd) {
+    color: var(--text);
+  }
+  .term__body :global(.line--accent) {
+    color: var(--amber);
+  }
+  .term__body :global(.line--dim) {
+    color: var(--dim);
+  }
+  .term__body :global(.teal),
+  .teal {
+    color: var(--teal);
+  }
+  .term__form {
+    display: flex;
+    align-items: center;
+  }
+  .term__prompt {
+    white-space: nowrap;
+  }
+  .term__input {
+    flex-grow: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    padding: 6px 0;
+    caret-color: var(--amber);
+  }
+  .term__input::placeholder {
+    color: var(--dim);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chips__label {
+    font-size: 12px;
+    padding-right: 4px;
+  }
+  .chip {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #263140;
+    background: #0f141a;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--teal);
+    color: var(--text);
+  }
+  kbd {
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,175 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { githubUrl } from '../../data/projects';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const all = (await getCollection('notes')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const others = all.filter((n) => n.id !== note.id);
+const editUrl = `https://github.com/vlad-radu-anca/vladradu.dev/commits/main/src/content/notes/${note.id}.md`;
+---
+
+<Base title={`${note.data.title} · NoteToSelf`} description={note.data.summary} current="notes">
+  <div class="wrap layout">
+    <article class="note">
+      <header class="note__head">
+        <p class="prompt">$ cat notes/{note.id}.md</p>
+        <h1>{note.data.title}</h1>
+        <div class="note__meta mono muted">
+          <span>{note.data.date.toISOString().slice(0, 10)}</span>
+          <span>{note.data.tags.map((t) => `#${t}`).join(' ')}</span>
+          {note.data.project && <span>found in <a href={githubUrl(note.data.project)}>{note.data.project}</a></span>}
+        </div>
+      </header>
+
+      <div class="note__body">
+        <Content />
+      </div>
+
+      <p class="mono dim note__foot">written in Markdown, published by a pull request · <a href={editUrl}>history of this note</a></p>
+    </article>
+
+    <aside class="side" aria-label="Other notes">
+      <p class="mono dim side__title">more notes</p>
+      <ul class="side__list panel">
+        {
+          others.map((n) => (
+            <li>
+              <a href={`/notes/${n.id}/`}>
+                <span class="mono dim side__date">{n.data.date.toISOString().slice(0, 10)}</span>
+                <span>{n.data.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    padding-top: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-start;
+  }
+  .note {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .side {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .note__head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .note__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13px;
+  }
+  /* The Markdown body: each "## Symptom / Cause / Fix / Lesson" heading becomes
+     a runbook section label. */
+  .note__body {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #d5dce4;
+  }
+  .note__body :global(h2) {
+    margin: 36px 0 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .note__body :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .note__body :global(p),
+  .note__body :global(ul) {
+    margin: 0 0 14px;
+  }
+  .note__body :global(code) {
+    font-size: 0.9em;
+    background: #1a222c;
+    color: var(--text);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .note__body :global(pre) {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: var(--panel-deep) !important;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .note__body :global(pre code) {
+    background: none;
+    padding: 0;
+  }
+  .note__body :global(strong) {
+    color: var(--text);
+  }
+  .note__foot {
+    margin: 0;
+    font-size: 13px;
+  }
+  .side__title {
+    margin: 0 0 12px;
+    font-size: 13px;
+  }
+  .side__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .side__list li + li {
+    border-top: 1px solid var(--line-soft);
+  }
+  .side__list a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .side__list a:hover {
+    background: #121a22;
+  }
+  .side__date {
+    font-size: 12px;
+  }
+</style>
